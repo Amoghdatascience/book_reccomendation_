@@ -40,6 +40,42 @@ API docs will be available at :
 - [http://localhost:8000/docs](http://localhost:8000/docs)
 - [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
+## GraphQL API
+Alongside the REST routes, the backend serves a GraphQL API at [http://localhost:8000/graphql](http://localhost:8000/graphql). Open that URL in a browser for the GraphiQL explorer, which shows the schema and lets you run queries.
+
+| Field | Returns |
+|---|---|
+| `popular(limit: Int = 10)` | Most popular books |
+| `search(query: String!, limit: Int = 10)` | Books whose title starts with `query` |
+| `book(title: String!)` | The book with that exact title, or `null` |
+| `Book.similar(limit: Int = 5)` | Books liked by the same readers (collaborative filtering) |
+
+Because `similar` is a field on `Book`, one request can fetch a book, its recommendations, and their recommendations:
+```graphql
+{
+  book(title: "1984") {
+    author
+    similar(limit: 3) {
+      title
+      author
+      similar(limit: 2) { title }
+    }
+  }
+}
+```
+With curl:
+```
+curl -s localhost:8000/graphql -H 'content-type: application/json' \
+  -d '{"query": "{ popular(limit: 3) { title author } }"}'
+```
+Limits are capped at 50, and queries nested deeper than 6 levels are rejected, so a single request can't trigger an unbounded number of recommendations. More examples are in [rest/app.rest](rest/app.rest).
+
+## Tests
+```
+pytest tests
+```
+Run from the repo root; the tests load the trained models in [/models](models).
+
 ## To work on UI (React)
 ### To start the development server (vite + react + tailwindcss) :
 ```

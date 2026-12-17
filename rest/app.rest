@@ -14,3 +14,30 @@ Content-Type: application/json
 {
     "name": "1984"
 }
+
+### GraphQL: a book and the books its readers also liked
+POST http://localhost:8000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+query ($title: String!) {
+    book(title: $title) {
+        title
+        author
+        similar(limit: 5) { title author thumbnail }
+    }
+}
+
+{
+    "title": "1984"
+}
+
+### GraphQL: popular books and a title search in one request
+POST http://localhost:8000/graphql
+Content-Type: application/json
+X-REQUEST-TYPE: GraphQL
+
+{
+    popular(limit: 5) { title author }
+    search(query: "harry potter", limit: 3) { title }
+}

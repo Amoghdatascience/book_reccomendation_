@@ -8,6 +8,8 @@ from pydantic import BaseModel
 from src.popularity_recommender import popular_books_top
 from src.collaborative_recommender import recommendFor
 from src.search import search_book
+from src.graphql_schema import schema
+from strawberry.fastapi import GraphQLRouter
 
 import config
 
@@ -24,6 +26,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# GraphQL endpoint (with the GraphiQL explorer when opened in a browser).
+app.include_router(GraphQLRouter(schema), prefix="/graphql")
+
 
 class Book(BaseModel):
     name: str
